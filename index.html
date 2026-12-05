@@ -97,8 +97,8 @@
                             <i class="fa-solid fa-user-tie text-indigo-600"></i>
                             評審資料及提交指引
                         </h2>
-                        <span id="connectionStatus" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
-                            <i class="fa-solid fa-link-slash mr-1"></i>未連結試算表
+                        <span id="connectionStatus" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                            <i class="fa-solid fa-link mr-1"></i>已連結試算表
                         </span>
                     </div>
                     <div class="space-y-3">
@@ -224,7 +224,7 @@
                     <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/xxxxx/exec" 
                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
                     <p class="text-xs text-slate-500 mt-1.5">
-                        提示：如果您是負責統籌的老師，也可以直接將此網址寫入程式碼中的 <code class="bg-slate-100 px-1 rounded">DEFAULT_GAS_URL</code> 變數，這樣其他老師掃描 QR Code 打開時便無需手動設定。
+                        系統已預設連結至學校陸運會試算表，除非更換試算表否則無需修改。
                     </p>
                 </div>
             </div>
@@ -241,10 +241,9 @@
 
     <script>
         // ==========================================
-        // 1. 基礎資料與設定 (四社、評分項目、雲端連結)
+        // 1. 基礎資料與設定 (已為您內建專屬試算表連結)
         // ==========================================
-        // 如果您是負責統籌的老師，可將部署好的 Google Apps Script 網址直接貼在下方引號內，這樣所有老師打開網頁時便已自動連線：
-        const DEFAULT_GAS_URL = "const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxDnzpE3o7FaRIfLdNpTyxO5335sJnJ1wvDgwtmVuqNM0TuDXWkdKJQhYv3wPJhT6os/exec";";
+        const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxDnzpE3o7FaRIfLdNpTyxO5335sJnJ1wvDgwtmVuqNM0TuDXWkdKJQhYv3wPJhT6os/exec";
 
         const HOUSES = [
             {
@@ -384,7 +383,7 @@
         };
 
         // ==========================================
-        // 6. 提交資料至 Google Sheet 核心邏輯 (高穩定性直傳版)
+        // 3. 提交資料至 Google Sheet 核心邏輯
         // ==========================================
         async function submitToGoogleSheet() {
             const gasUrl = getGasUrl();
@@ -401,7 +400,6 @@
                 return;
             }
 
-            // 整理要傳送到 Google Sheet 的完整結構化數據
             const payload = {
                 timestamp: new Date().toLocaleString('zh-HK'),
                 judgeName: judgeName,
@@ -411,7 +409,7 @@
                     luke:    { A: getSectionTotal('A', 'luke'),    B: getSectionTotal('B', 'luke'),    C: getSectionTotal('C', 'luke'),    grand: getGrandTotal('luke') },
                     john:    { A: getSectionTotal('A', 'john'),    B: getSectionTotal('B', 'john'),    C: getSectionTotal('C', 'john'),    grand: getGrandTotal('john') }
                 },
-                details: scores // 包含所有細分項目的分數 (a1_matthew 等)
+                details: scores
             };
 
             const btn = document.getElementById('submitSheetBtn');
@@ -420,7 +418,6 @@
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>傳送中...</span>';
 
             try {
-                // 使用 URL 參數搭配 GET 請求，100% 避免 Google 轉址時遺失 POST body 的問題
                 const encodedData = encodeURIComponent(JSON.stringify(payload));
                 const targetUrl = `${gasUrl}?action=submit&payload=${encodedData}`;
 
@@ -465,7 +462,7 @@
         }
 
         // ==========================================
-        // 3. 分數計算與輸入驗證邏輯
+        // 4. 分數計算與輸入驗證邏輯
         // ==========================================
         function handleScoreInput(itemId, houseId, maxScore, inputEl) {
             let rawVal = inputEl.value.trim();
@@ -477,7 +474,6 @@
             } else {
                 let numVal = parseFloat(rawVal);
                 
-                // 驗證輸入範圍 (0 至該項目滿分)
                 if (isNaN(numVal) || numVal < 0) {
                     numVal = 0;
                     inputEl.value = 0;
@@ -495,7 +491,6 @@
             updateTotalsUI();
         }
 
-        // 快捷微調按鈕 (+1 / -1)
         function adjustScore(itemId, houseId, maxScore, delta) {
             const inputEl = document.getElementById(`input_${itemId}_${houseId}`);
             let currentVal = parseFloat(inputEl.value);
@@ -506,7 +501,6 @@
             handleScoreInput(itemId, houseId, maxScore, inputEl);
         }
 
-        // 計算單一分區 (A, B, 或 C) 某社的總分
         function getSectionTotal(sectionKey, houseId) {
             const section = SECTIONS[sectionKey];
             let sum = 0;
@@ -516,21 +510,17 @@
                     sum += val;
                 }
             });
-            // 處理浮點數精度問題 (例如支援 0.5 分)
             return Math.round(sum * 10) / 10;
         }
 
-        // 計算某社的總得分 (A + B + C)
         function getGrandTotal(houseId) {
             const total = getSectionTotal('A', houseId) + getSectionTotal('B', houseId) + getSectionTotal('C', houseId);
             return Math.round(total * 10) / 10;
         }
 
-        // 更新所有畫面上的小計與總計數字
         function updateTotalsUI() {
             renderLeaderboard();
 
-            // 更新當前表格底部的總分列
             ['A', 'B', 'C'].forEach(secKey => {
                 HOUSES.forEach(house => {
                     const el = document.getElementById(`subtotal_${secKey}_${house.id}`);
@@ -540,22 +530,19 @@
                 });
             });
 
-            // 更新總結算表（如果正在檢視）
             if (currentTab === 'tab-summary') {
                 renderTabContent();
             }
 
-            // 更新底部懸浮小計列
             updateStickyBar();
         }
 
         // ==========================================
-        // 4. 畫面渲染邏輯
+        // 5. 畫面渲染邏輯
         // ==========================================
         function renderLeaderboard() {
             const container = document.getElementById('leaderboardCards');
             
-            // 計算排名 (分數大於0才計算名次)
             const totals = HOUSES.map(h => ({ id: h.id, score: getGrandTotal(h.id) }));
             const sortedScores = [...new Set(totals.map(t => t.score))].filter(s => s > 0).sort((a, b) => b - a);
 
@@ -586,11 +573,9 @@
                         </div>
                         
                         <div class="mt-2 space-y-1.5">
-                            <!-- 進度條 -->
                             <div class="w-full bg-white/80 rounded-full h-1.5 overflow-hidden">
                                 <div class="h-full ${house.badgeClass.split(' ')[0]} transition-all duration-300" style="width: ${percentage}%"></div>
                             </div>
-                            <!-- A / B / C 分項細數 -->
                             <div class="flex justify-between text-[11px] text-slate-600 font-medium pt-1 border-t border-black/5">
                                 <span>A: <strong>${scoreA}</strong></span>
                                 <span>B: <strong>${scoreB}</strong></span>
@@ -605,7 +590,6 @@
         function switchTab(tabId) {
             currentTab = tabId;
             
-            // 更新按鈕樣式
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 btn.className = 'tab-btn flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 whitespace-nowrap text-slate-600 hover:bg-slate-100';
                 const badge = btn.querySelector('span:first-child');
@@ -637,7 +621,6 @@
             const section = SECTIONS[sectionKey];
 
             let html = `
-                <!-- 表格標題橫幅 -->
                 <div class="bg-slate-50 px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
                         <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">${section.day}</span>
@@ -648,7 +631,6 @@
                     </div>
                 </div>
 
-                <!-- 響應式表格區 -->
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse min-w-[760px]">
                         <thead>
@@ -710,7 +692,6 @@
                 `;
             });
 
-            // 總分列 (A / B / C)
             html += `
                         </tbody>
                         <tfoot>
@@ -829,7 +810,7 @@
         }
 
         // ==========================================
-        // 5. 輔助工具功能 (匯出、重設、測試數據、提示)
+        // 6. 輔助工具功能 (匯出、重設、測試數據、提示)
         // ==========================================
         function exportSummary() {
             const judgeName = document.getElementById('judgeName').value.trim() || '未填寫';
@@ -848,7 +829,6 @@
             text += `==============================\n`;
             text += `記錄時間：${new Date().toLocaleString('zh-HK')}`;
 
-            // 使用兼容性最佳的 textarea + execCommand('copy') 複製到剪貼簿
             const textarea = document.createElement('textarea');
             textarea.value = text;
             textarea.style.position = 'fixed';
@@ -868,7 +848,6 @@
             Object.keys(SECTIONS).forEach(secKey => {
                 SECTIONS[secKey].items.forEach(item => {
                     HOUSES.forEach(h => {
-                        // 產生合理的測試分數 (約滿分的 70% - 95%)
                         const min = Math.floor(item.max * 0.7);
                         const randomScore = Math.floor(Math.random() * (item.max - min + 1)) + min;
                         scores[`${item.id}_${h.id}`] = randomScore;
