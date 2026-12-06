@@ -1,920 +1,942 @@
 <!DOCTYPE html>
-<html lang="zh-HK">
+<html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>陸運會啦啦隊評分及計分系統</title>
-    <!-- 引入 Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 引入 Google Fonts (Noto Sans TC & Inter) -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-    <!-- 引入 FontAwesome 圖示庫 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        body {
-            font-family: 'Inter', 'Noto Sans TC', sans-serif;
-            background-color: #f3f4f6;
-        }
-        /* 隱藏數字輸入框的上下箭頭，保持介面整潔，同時支援手機數字鍵盤 */
-        input[type=number]::-webkit-inner-spin-button, 
-        input[type=number]::-webkit-outer-spin-button { 
-            -webkit-appearance: none; 
-            margin: 0; 
-        }
-        input[type=number] {
-            -moz-appearance: textfield;
-        }
-        /* 自訂捲軸樣式 */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f1f1; 
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1; 
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8; 
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2026-2027 陸運會啦啦隊評分系統</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #f8fafc;
+      --ink-primary: #0f172a;
+      --ink-secondary: #475569;
+    }
+
+    ::selection {
+      background-color: #fde68a;
+      color: #0f172a;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: 116px;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    @keyframes pulseSubtle {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+    .animate-loading {
+      animation: pulseSubtle 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+  </style>
 </head>
-<body class="text-slate-800 antialiased pb-24">
+<body class="min-h-screen flex flex-col">
 
-    <!-- 頂部導航列 -->
-    <header class="bg-gradient-to-r from-slate-900 to-slate-800 text-white shadow-lg sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-3">
-            <div class="flex items-center gap-3">
-                <div class="bg-amber-500 text-slate-900 p-2.5 rounded-xl shadow-inner">
-                    <i class="fa-solid fa-trophy text-xl"></i>
-                </div>
+  <!-- Top Header -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 border-b border-slate-800 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center shrink-0 shadow-sm" aria-hidden="true">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 01-.982-3.172M9.497 14.25a7.454 7.454 0 00.981-3.172M5.25 4.236c-.982.143-1.954.317-2.916.52A6.003 6.003 0 007.73 9.728M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M7.73 9.728a6.726 6.726 0 002.748 1.35m8.272-6.842V4.5c0 2.108-.966 3.99-2.48 5.228m2.48-5.492a46.32 46.32 0 012.916.52 6.003 6.003 0 01-5.395 4.972m0 0a6.726 6.726 0 01-2.749 1.35m0 0a6.772 6.772 0 01-3.044 0" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">陸運會啦啦隊評分系統</h1>
+          <p class="text-xs text-slate-300 truncate">2026–2027 年度 • 四社電子評分表</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="connection-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border">
+          <span id="connection-dot" class="w-2 h-2 rounded-full"></span>
+          <span id="connection-text">檢查連線中</span>
+        </div>
+
+        <!-- Admin-only controls (hidden unless ?admin=1 is in URL) -->
+        <div id="admin-toolbar" class="hidden items-center gap-1.5">
+          <button type="button" onclick="openSettingsModal()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition">
+            試算表設定
+          </button>
+          <button type="button" onclick="fillDemoData()" class="px-2.5 py-1.5 rounded-lg bg-indigo-900/80 hover:bg-indigo-800 text-indigo-100 text-xs font-semibold border border-indigo-700 transition">
+            測試數據
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl w-full mx-auto px-4 pt-5 flex-1 space-y-5">
+
+    <!-- Top Grid: Judge Identification + Live Cumulative Standings -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- Judge Info Card -->
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-3.5">
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <svg class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+              </svg>
+              評審資料及提交指引
+            </h2>
+            <button type="button" id="reset-btn" onclick="handleResetClick()" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-slate-400">
+              重設分數
+            </button>
+          </div>
+
+          <div>
+            <label for="judge-name" class="block text-xs font-bold text-slate-700 mb-1.5">
+              評審名稱 / 簡稱 <span class="text-rose-600">*</span>
+              <span class="font-normal text-slate-500">（兩日請填寫相同名稱）</span>
+            </label>
+            <input
+              type="text"
+              id="judge-name"
+              name="judge-name"
+              autocomplete="name"
+              placeholder="例如：陳老師 / TN"
+              oninput="handleJudgeNameInput(this.value)"
+              class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-slate-900 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition"
+            />
+          </div>
+
+          <!-- F2 & F1: Live Judge Identity Confirmation + Last Submission Timestamp -->
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div id="judge-identity-chip" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 font-semibold">
+              <span class="w-1.5 h-1.5 rounded-full bg-slate-700"></span>
+              <span id="judge-identity-text"></span>
+            </div>
+            <div id="last-submitted-chip" class="hidden items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold tabular-nums">
+              <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+              <span id="last-submitted-text"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-amber-50 border border-amber-300 p-3 text-xs text-amber-950 space-y-1 leading-relaxed">
+          <p class="font-bold flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-amber-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+            </svg>
+            兩日制評分說明：
+          </p>
+          <ul class="list-disc pl-4 space-y-0.5 text-amber-900">
+            <li><strong>第一日</strong>：輸入看台 (A) 及表演 (B) 分數後按提交，資料會自動暫存於手機。</li>
+            <li><strong>第二日</strong>：輸入看台 (C) 分數並再次提交，系統會自動合併更新同一位評審紀錄。</li>
+            <li>完成後請於紙本分紙簽署並交回<strong>黃永樂副校長</strong>。</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Cumulative Scoreboard Card -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2 mb-3.5">
+          <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+            </svg>
+            四社總得分即時統計 (A + B + C)
+          </h2>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 tabular-nums">
+            總滿分：200 分
+          </span>
+        </div>
+
+        <div id="summary-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="col-span-full py-8 text-center rounded-xl border border-dashed border-slate-300 bg-slate-50 text-slate-600 text-sm animate-loading">
+            正在載入四社總分統計看板...
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav aria-label="評分環節分頁" class="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-4 gap-1.5">
+      <button type="button" id="tab-A" onclick="switchTab('A')" class="tab-btn py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+        <span class="sm:hidden">Day 1 (A)</span>
+        <span class="hidden sm:inline">第一日 1. 看台表現 (A)</span>
+        <span class="text-[11px] opacity-80 tabular-nums">/ 60分</span>
+      </button>
+      <button type="button" id="tab-B" onclick="switchTab('B')" class="tab-btn py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+        <span class="sm:hidden">Day 1 (B)</span>
+        <span class="hidden sm:inline">第一日 2. 表演環節 (B)</span>
+        <span class="text-[11px] opacity-80 tabular-nums">/ 80分</span>
+      </button>
+      <button type="button" id="tab-C" onclick="switchTab('C')" class="tab-btn py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+        <span class="sm:hidden">Day 2 (C)</span>
+        <span class="hidden sm:inline">第二日 1. 看台表現 (C)</span>
+        <span class="text-[11px] opacity-80 tabular-nums">/ 60分</span>
+      </button>
+      <button type="button" id="tab-SUMMARY" onclick="switchTab('SUMMARY')" class="tab-btn py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+        <span class="sm:hidden">總結算</span>
+        <span class="hidden sm:inline">總分結算表</span>
+        <span class="text-[11px] opacity-80 tabular-nums">/ 200分</span>
+      </button>
+    </nav>
+
+    <!-- Main Scoring / Summary Content Container -->
+    <section id="scoring-container" class="space-y-4">
+      <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-3">
+        <p class="text-slate-700 font-semibold text-sm animate-loading">正在載入評分項目...</p>
+        <p class="text-xs text-slate-500">如畫面持續未顯示，請點擊下方按鈕重新整理頁面。</p>
+        <button type="button" onclick="window.location.reload()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition">
+          重新載入頁面
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Sticky Bottom Action Bar -->
+  <div class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-sm border-t border-slate-300 shadow-[0_-4px_16px_rgba(15,23,42,0.08)]">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+      
+      <div id="bottom-live-bar" class="grid grid-cols-4 gap-1.5 sm:flex sm:items-center sm:gap-3 text-xs tabular-nums">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="copyReport()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs sm:text-sm font-bold transition">
+          <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+          </svg>
+          複製報告
+        </button>
+
+        <button type="button" id="submit-btn" onclick="submitToGoogleSheet()" class="flex-[2] sm:flex-none inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+          </svg>
+          <span id="submit-btn-text">提交分數至後台</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200">
+    <div id="toast-inner" class="px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2 border"></div>
+  </div>
+
+  <!-- Admin Settings Modal (Only accessible via ?admin=1) -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">Google 試算表後台連結設定（管理員）</h3>
+        <button type="button" onclick="closeSettingsModal()" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">✕</button>
+      </div>
+      <div class="space-y-2 text-xs text-slate-600">
+        <p>系統已預設內建您的 Google Apps Script 網址。如需臨時更換，可於下方貼上新的 <code class="bg-slate-100 px-1 py-0.5 rounded">/exec</code> 網址：</p>
+        <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-slate-900 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-slate-900" />
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="resetGasUrlToDefault()" class="px-3 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50">
+          恢復預設網址
+        </button>
+        <button type="button" onclick="saveGasUrl()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">
+          儲存設定
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxDnzpE3o7FaRIfLdNpTyxO5335sJnJ1wvDgwtmVuqNM0TuDXWkdKJQhYv3wPJhT6os/exec";
+    const STORAGE_KEY = "cheering_2627_scores_v2";
+    const JUDGE_KEY = "cheering_2627_judge_v2";
+    const LAST_SUBMIT_KEY = "cheering_2627_last_submit_v2";
+    const URL_OVERRIDE_KEY = "cheering_2627_gas_url_v2";
+
+    // Updated House Colors: 馬太(綠), 馬可(藍), 路加(紅), 約翰(黃)
+    const HOUSES = [
+      { id: "matthew", name: "馬太社", bg: "bg-emerald-50", border: "border-emerald-300", badge: "bg-emerald-100 text-emerald-950 border-emerald-300", text: "text-emerald-950", ring: "focus:ring-emerald-600" },
+      { id: "mark",    name: "馬可社", bg: "bg-sky-50",     border: "border-sky-300",     badge: "bg-sky-100 text-sky-950 border-sky-300",         text: "text-sky-950",     ring: "focus:ring-sky-600" },
+      { id: "luke",    name: "路加社", bg: "bg-rose-50",    border: "border-rose-300",    badge: "bg-rose-100 text-rose-950 border-rose-300",       text: "text-rose-950",    ring: "focus:ring-rose-600" },
+      { id: "john",    name: "約翰社", bg: "bg-amber-50",   border: "border-amber-300",   badge: "bg-amber-100 text-amber-950 border-amber-300",    text: "text-amber-950",   ring: "focus:ring-amber-600" }
+    ];
+
+    const SECTIONS = {
+      A: {
+        id: "A",
+        day: "第一日陸運會",
+        title: "1. 看台表現 (A)",
+        maxTotal: 60,
+        items: [
+          { id: "coop", name: "合作性", desc: "隊員間配合富默契，動作協調性高，分工明確。", max: 10 },
+          { id: "unity", name: "團結度", desc: "團隊精神展現，整體凝聚力強，無突出個人主義。", max: 10 },
+          { id: "creativity", name: "創意度", desc: "口號、動作或表演設計新穎獨特，能吸引觀眾目光。", max: 10 },
+          { id: "decor", name: "裝飾及擺設設計", desc: "道具、服裝或標語設計符合主題，視覺效果突出。", max: 10 },
+          { id: "atmosphere", name: "氣氛帶動", desc: "能有效激勵運動員及觀眾，現場互動性強（如歡呼、節奏感等）。", max: 20 }
+        ]
+      },
+      B: {
+        id: "B",
+        day: "第一日陸運會",
+        title: "2. 表演環節 (B)",
+        maxTotal: 80,
+        items: [
+          { id: "coop", name: "合作性", desc: "隊員間配合富默契，動作協調性高，分工明確。", max: 10 },
+          { id: "unity", name: "團結度", desc: "團隊精神展現，整體凝聚力強，無突出個人主義。", max: 10 },
+          { id: "creativity", name: "創意度", desc: "口號、動作或表演設計新穎獨特，能吸引觀眾目光。", max: 10 },
+          { id: "decor", name: "裝飾及擺設設計", desc: "道具、服裝或標語設計符合主題，視覺效果突出。", max: 10 },
+          { id: "atmosphere", name: "氣氛帶動", desc: "能有效激勵運動員及觀眾，現場互動性強（如歡呼、節奏感等）。", max: 20 },
+          { id: "dance", name: "舞蹈表演", desc: "整體動作難度、流暢度及整體編排效果（含音樂搭配）。", max: 20 }
+        ]
+      },
+      C: {
+        id: "C",
+        day: "第二日陸運會",
+        title: "1. 看台表現 (C)",
+        maxTotal: 60,
+        items: [
+          { id: "coop", name: "合作性", desc: "隊員間配合富默契，動作協調性高，分工明確。", max: 10 },
+          { id: "unity", name: "團結度", desc: "團隊精神展現，整體凝聚力強，無突出個人主義。", max: 10 },
+          { id: "creativity", name: "創意度", desc: "口號、動作或表演設計新穎獨特，能吸引觀眾目光。", max: 10 },
+          { id: "decor", name: "裝飾及擺設設計", desc: "道具、服裝或標語設計符合主題，視覺效果突出。", max: 10 },
+          { id: "atmosphere", name: "氣氛帶動", desc: "能有效激勵運動員及觀眾，現場互動性強（如歡呼、節奏感等）。", max: 20 }
+        ]
+      }
+    };
+
+    let scores = {};
+    let currentTab = "A";
+    let resetConfirmArmed = false;
+    let resetConfirmTimer = null;
+
+    function createEmptyScores() {
+      const data = {};
+      ["A", "B", "C"].forEach(secKey => {
+        data[secKey] = {};
+        SECTIONS[secKey].items.forEach(item => {
+          data[secKey][item.id] = { matthew: "", mark: "", luke: "", john: "" };
+        });
+      });
+      return data;
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        scores = saved ? Object.assign(createEmptyScores(), JSON.parse(saved)) : createEmptyScores();
+      } catch (e) {
+        scores = createEmptyScores();
+      }
+
+      try {
+        const savedJudge = localStorage.getItem(JUDGE_KEY);
+        if (savedJudge) {
+          document.getElementById("judge-name").value = savedJudge;
+          renderJudgeIdentityChip(savedJudge);
+        }
+      } catch (e) {}
+
+      try {
+        const savedSubmitTime = localStorage.getItem(LAST_SUBMIT_KEY);
+        if (savedSubmitTime) {
+          renderLastSubmittedChip(savedSubmitTime);
+        }
+      } catch (e) {}
+    }
+
+    function saveScores() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(scores));
+      } catch (e) {}
+    }
+
+    function handleJudgeNameInput(val) {
+      try {
+        localStorage.setItem(JUDGE_KEY, val);
+      } catch (e) {}
+      renderJudgeIdentityChip(val);
+    }
+
+    function renderJudgeIdentityChip(val) {
+      const chip = document.getElementById("judge-identity-chip");
+      const text = document.getElementById("judge-identity-text");
+      const trimmed = (val || "").trim();
+      if (trimmed) {
+        text.textContent = `目前評審身分：${trimmed}（第二日請保持相同名稱）`;
+        chip.classList.remove("hidden");
+        chip.classList.add("inline-flex");
+      } else {
+        chip.classList.add("hidden");
+        chip.classList.remove("inline-flex");
+      }
+    }
+
+    function renderLastSubmittedChip(timeStr) {
+      const chip = document.getElementById("last-submitted-chip");
+      const text = document.getElementById("last-submitted-text");
+      if (timeStr) {
+        text.textContent = `上次提交：${timeStr}`;
+        chip.classList.remove("hidden");
+        chip.classList.add("inline-flex");
+      } else {
+        chip.classList.add("hidden");
+        chip.classList.remove("inline-flex");
+      }
+    }
+
+    function getActiveGasUrl() {
+      try {
+        const override = localStorage.getItem(URL_OVERRIDE_KEY);
+        if (override && override.trim().startsWith("https://")) {
+          return override.trim();
+        }
+      } catch (e) {}
+      return DEFAULT_GAS_URL;
+    }
+
+    function updateConnectionStatus() {
+      const url = getActiveGasUrl();
+      const badge = document.getElementById("connection-badge");
+      const dot = document.getElementById("connection-dot");
+      const text = document.getElementById("connection-text");
+
+      if (url && url.startsWith("https://")) {
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border bg-emerald-950 text-emerald-200 border-emerald-700";
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        text.textContent = "雲端已連線";
+      } else {
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border bg-amber-950 text-amber-200 border-amber-700";
+        dot.className = "w-2 h-2 rounded-full bg-amber-400";
+        text.textContent = "離線暫存模式（可先評分）";
+      }
+    }
+
+    function checkAdminMode() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("admin") === "1") {
+        const adminBar = document.getElementById("admin-toolbar");
+        adminBar.classList.remove("hidden");
+        adminBar.classList.add("flex");
+      }
+    }
+
+    function parseNum(val) {
+      if (val === "" || val === null || val === undefined) return 0;
+      const n = parseFloat(val);
+      return isNaN(n) ? 0 : n;
+    }
+
+    function roundHalf(num) {
+      return Math.round(num * 10) / 10;
+    }
+
+    function computeTotals() {
+      const totals = {};
+      HOUSES.forEach(h => {
+        let sumA = 0, sumB = 0, sumC = 0;
+        SECTIONS.A.items.forEach(it => { sumA += parseNum(scores.A?.[it.id]?.[h.id]); });
+        SECTIONS.B.items.forEach(it => { sumB += parseNum(scores.B?.[it.id]?.[h.id]); });
+        SECTIONS.C.items.forEach(it => { sumC += parseNum(scores.C?.[it.id]?.[h.id]); });
+
+        sumA = roundHalf(sumA);
+        sumB = roundHalf(sumB);
+        sumC = roundHalf(sumC);
+        const day1 = roundHalf(sumA + sumB);
+        const grand = roundHalf(sumA + sumB + sumC);
+
+        totals[h.id] = { A: sumA, B: sumB, C: sumC, day1, grand };
+      });
+      return totals;
+    }
+
+    function updateScore(secKey, itemId, houseId, rawValue, maxVal) {
+      if (rawValue === "") {
+        scores[secKey][itemId][houseId] = "";
+      } else {
+        let num = parseFloat(rawValue);
+        if (isNaN(num)) {
+          scores[secKey][itemId][houseId] = "";
+        } else {
+          if (num < 0) num = 0;
+          if (num > maxVal) {
+            num = maxVal;
+            const inputEl = document.getElementById(`input-${secKey}-${itemId}-${houseId}`);
+            if (inputEl) inputEl.value = maxVal;
+            showToast(`此項目滿分為 ${maxVal} 分，已自動調整為 ${maxVal}`, "warn");
+          }
+          scores[secKey][itemId][houseId] = roundHalf(num);
+        }
+      }
+      saveScores();
+      renderSummaryCards();
+      renderBottomBar();
+      if (currentTab === "SUMMARY") {
+        renderScoringArea();
+      }
+    }
+
+    function stepScore(secKey, itemId, houseId, delta, maxVal) {
+      const current = parseNum(scores[secKey][itemId][houseId]);
+      let next = roundHalf(current + delta);
+      if (next < 0) next = 0;
+      if (next > maxVal) next = maxVal;
+      scores[secKey][itemId][houseId] = next;
+      saveScores();
+
+      const inputEl = document.getElementById(`input-${secKey}-${itemId}-${houseId}`);
+      if (inputEl) inputEl.value = next;
+
+      renderSummaryCards();
+      renderBottomBar();
+      if (currentTab === "SUMMARY") {
+        renderScoringArea();
+      }
+    }
+
+    function renderSummaryCards() {
+      const container = document.getElementById("summary-cards");
+      const totals = computeTotals();
+
+      const sortedVals = HOUSES.map(h => totals[h.id].grand).sort((a, b) => b - a);
+      const hasAnyScore = sortedVals[0] > 0;
+
+      container.innerHTML = HOUSES.map(h => {
+        const t = totals[h.id];
+        const rank = hasAnyScore && t.grand > 0 ? sortedVals.indexOf(t.grand) + 1 : null;
+        const rankBadge = rank === 1
+          ? `<span class="px-2 py-0.5 rounded-md bg-slate-900 text-white text-[11px] font-extrabold">第 1 名</span>`
+          : rank
+          ? `<span class="px-2 py-0.5 rounded-md bg-white/85 border border-slate-300 text-slate-700 text-[11px] font-bold">第 ${rank} 名</span>`
+          : `<span class="px-2 py-0.5 rounded-md bg-white/75 text-slate-500 text-[11px] font-medium">未計分</span>`;
+
+        return `
+          <div class="rounded-xl border ${h.border} ${h.bg} p-3 flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-extrabold text-sm ${h.text}">${h.name}</span>
+              ${rankBadge}
+            </div>
+            <div class="flex items-baseline gap-1 tabular-nums">
+              <span class="text-2xl sm:text-3xl font-black text-slate-950">${t.grand}</span>
+              <span class="text-xs font-bold text-slate-600">/ 200</span>
+            </div>
+            <div class="pt-1.5 border-t border-slate-900/10 flex items-center justify-between text-[11px] font-semibold text-slate-700 tabular-nums">
+              <span>A:${t.A}</span>
+              <span>B:${t.B}</span>
+              <span>C:${t.C}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderBottomBar() {
+      const bar = document.getElementById("bottom-live-bar");
+      const totals = computeTotals();
+      const activeKey = ["A", "B", "C"].includes(currentTab) ? currentTab : "grand";
+      const labelSuffix = activeKey === "grand" ? "總分" : `(${activeKey})`;
+
+      bar.innerHTML = HOUSES.map(h => {
+        const val = totals[h.id][activeKey];
+        return `
+          <div class="px-2 py-2 rounded-lg border ${h.border} ${h.bg} flex items-center justify-between sm:justify-start gap-1.5">
+            <span class="font-bold ${h.text}">${h.name.replace("社", "")}<span class="hidden md:inline">社</span></span>
+            <span class="font-black text-slate-950">${val}<span class="font-normal text-[10px] text-slate-600 ml-0.5">${labelSuffix}</span></span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function switchTab(tabKey) {
+      currentTab = tabKey;
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.className = "tab-btn py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 bg-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900";
+      });
+      const activeBtn = document.getElementById(`tab-${tabKey}`);
+      if (activeBtn) {
+        activeBtn.className = "tab-btn py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 bg-slate-900 text-white shadow-sm";
+      }
+      renderScoringArea();
+      renderBottomBar();
+    }
+
+    function renderScoringArea() {
+      const container = document.getElementById("scoring-container");
+
+      if (currentTab === "SUMMARY") {
+        const totals = computeTotals();
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">四社總分結算表</h3>
+                <p class="text-xs text-slate-600">對應紙本評分表總得分：(A) + (B) + (C)，總滿分 200 分</p>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse tabular-nums">
+                <thead>
+                  <tr class="border-b-2 border-slate-200 text-xs font-extrabold text-slate-700 bg-slate-50">
+                    <th class="py-3 px-3 rounded-tl-xl">評分階段</th>
+                    <th class="py-3 px-3 text-center">滿分</th>
+                    ${HOUSES.map(h => `<th class="py-3 px-3 text-center ${h.text}">${h.name}</th>`).join("")}
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 text-sm">
+                  <tr>
+                    <td class="py-3 px-3 font-bold text-slate-900">第一日：1. 看台表現 (A)</td>
+                    <td class="py-3 px-3 text-center text-slate-500 font-semibold">60</td>
+                    ${HOUSES.map(h => `<td class="py-3 px-3 text-center font-bold text-slate-900">${totals[h.id].A}</td>`).join("")}
+                  </tr>
+                  <tr>
+                    <td class="py-3 px-3 font-bold text-slate-900">第一日：2. 表演環節 (B)</td>
+                    <td class="py-3 px-3 text-center text-slate-500 font-semibold">80</td>
+                    ${HOUSES.map(h => `<td class="py-3 px-3 text-center font-bold text-slate-900">${totals[h.id].B}</td>`).join("")}
+                  </tr>
+                  <tr class="bg-slate-50/80">
+                    <td class="py-3 px-3 font-extrabold text-slate-800">第一日小計 (A + B)</td>
+                    <td class="py-3 px-3 text-center text-slate-600 font-bold">140</td>
+                    ${HOUSES.map(h => `<td class="py-3 px-3 text-center font-extrabold text-slate-900">${totals[h.id].day1}</td>`).join("")}
+                  </tr>
+                  <tr>
+                    <td class="py-3 px-3 font-bold text-slate-900">第二日：1. 看台表現 (C)</td>
+                    <td class="py-3 px-3 text-center text-slate-500 font-semibold">60</td>
+                    ${HOUSES.map(h => `<td class="py-3 px-3 text-center font-bold text-slate-900">${totals[h.id].C}</td>`).join("")}
+                  </tr>
+                  <tr class="bg-slate-900 text-white border-t-2 border-slate-900">
+                    <td class="py-3.5 px-3 font-black text-base">啦啦隊總得分 (A + B + C)</td>
+                    <td class="py-3.5 px-3 text-center text-slate-300 font-extrabold">200</td>
+                    ${HOUSES.map(h => `<td class="py-3.5 px-3 text-center font-black text-lg text-amber-300">${totals[h.id].grand}</td>`).join("")}
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const sec = SECTIONS[currentTab];
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-bold mb-1">${sec.day}</span>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${sec.title}</h3>
+          </div>
+          <div class="text-xs font-bold text-slate-600 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl tabular-nums">
+            本環節滿分：<span class="text-slate-950 font-extrabold">${sec.maxTotal} 分</span>（支援 0.5 分）
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          ${sec.items.map((item, idx) => `
+            <article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+              <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
                 <div>
-                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight">陸運會啦啦隊評分系統</h1>
-                    <p class="text-xs text-slate-300">2026-2027 年度 • 電子評分及自動結算平台</p>
+                  <h4 class="text-sm sm:text-base font-extrabold text-slate-900">${idx + 1}. ${item.name}</h4>
+                  <p class="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed">${item.desc}</p>
                 </div>
-            </div>
-            
-            <!-- 功能按鈕群組 -->
-            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
-                <button onclick="openSettingsModal()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs sm:text-sm font-medium rounded-lg transition flex items-center gap-1.5" title="設定 Google Sheet 連結">
-                    <i class="fa-solid fa-gear"></i>
-                    <span class="hidden md:inline">試算表設定</span>
-                </button>
-                <button onclick="fillSampleData()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs sm:text-sm font-medium rounded-lg transition flex items-center gap-1.5" title="填入測試分數以預覽效果">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    <span class="hidden sm:inline">測試數據</span>
-                </button>
-                <button onclick="confirmReset()" class="px-3 py-2 bg-rose-600/90 hover:bg-rose-600 text-white text-xs sm:text-sm font-medium rounded-lg transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-rotate-left"></i>
-                    <span class="hidden sm:inline">重設</span>
-                </button>
-                <button onclick="exportSummary()" class="px-3 py-2 bg-slate-600 hover:bg-slate-500 text-white text-xs sm:text-sm font-medium rounded-lg transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-copy"></i>
-                    <span class="hidden sm:inline">複製報告</span>
-                </button>
-                <button id="submitSheetBtn" onclick="submitToGoogleSheet()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold rounded-lg shadow-md transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-cloud-arrow-up"></i>
-                    <span>提交分數至後台</span>
-                </button>
-            </div>
-        </div>
-    </header>
+                <span class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold tabular-nums">
+                  滿分 ${item.max}
+                </span>
+              </div>
 
-    <!-- 主要內容區 -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                ${HOUSES.map(h => {
+                  const val = scores[sec.id][item.id][h.id];
+                  return `
+                    <div class="rounded-xl border ${h.border} ${h.bg} p-3 flex flex-col gap-2">
+                      <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold px-2 py-0.5 rounded-md border ${h.badge}">${h.name}</span>
+                        <span class="text-[11px] font-bold text-slate-600 tabular-nums">0–${item.max}</span>
+                      </div>
 
-        <!-- 評審資料與即時排名概覽 -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            
-            <!-- 評審資料卡片 -->
-            <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
-                <div>
-                    <div class="flex justify-between items-center mb-4 pb-2 border-b border-slate-100">
-                        <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                            <i class="fa-solid fa-user-tie text-indigo-600"></i>
-                            評審資料及提交指引
-                        </h2>
-                        <span id="connectionStatus" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                            <i class="fa-solid fa-link mr-1"></i>已連結試算表
-                        </span>
+                      <div class="flex items-center gap-2">
+                        <button
+                          type="button"
+                          aria-label="${h.name} ${item.name} 減 0.5 分"
+                          onclick="stepScore('${sec.id}', '${item.id}', '${h.id}', -0.5, ${item.max})"
+                          class="w-11 h-11 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 active:bg-slate-200 text-slate-900 font-black text-lg flex items-center justify-center shrink-0 transition"
+                        >−</button>
+
+                        <input
+                          type="number"
+                          id="input-${sec.id}-${item.id}-${h.id}"
+                          inputmode="decimal"
+                          step="0.5"
+                          min="0"
+                          max="${item.max}"
+                          placeholder="0"
+                          value="${val}"
+                          aria-label="${h.name} ${item.name} 分數"
+                          onfocus="this.select()"
+                          oninput="updateScore('${sec.id}', '${item.id}', '${h.id}', this.value, ${item.max})"
+                          class="w-full h-11 rounded-xl bg-white border border-slate-300 text-center text-base font-black text-slate-950 tabular-nums focus:outline-none focus:ring-2 ${h.ring}"
+                        />
+
+                        <button
+                          type="button"
+                          aria-label="${h.name} ${item.name} 加 0.5 分"
+                          onclick="stepScore('${sec.id}', '${item.id}', '${h.id}', 0.5, ${item.max})"
+                          class="w-11 h-11 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 active:bg-slate-200 text-slate-900 font-black text-lg flex items-center justify-center shrink-0 transition"
+                        >+</button>
+                      </div>
                     </div>
-                    <div class="space-y-3">
-                        <div>
-                            <label for="judgeName" class="block text-xs font-semibold text-slate-600 mb-1">評審名稱 / 簡稱 <span class="text-rose-500">*</span>（兩日請填寫相同名稱）</label>
-                            <input type="text" id="judgeName" oninput="saveState()" placeholder="請輸入您的姓名或簡稱 (必填)" 
-                                   class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
-                        </div>
-                        <div class="bg-amber-50 border border-amber-200/80 rounded-xl p-3 text-xs text-amber-900 space-y-1">
-                            <p class="font-semibold flex items-center gap-1.5">
-                                <i class="fa-solid fa-circle-info text-amber-600"></i> 兩日制評分及提交指引：
-                            </p>
-                            <ul class="list-disc list-inside space-y-0.5 text-amber-800/90 ml-1">
-                                <li><strong>第一日</strong>：只需輸入 A 及 B 分數並按提交；資料會自動保留在手機中。</li>
-                                <li><strong>第二日</strong>：打開網頁輸入 C 分數後再次按提交，系統會<strong>自動更新</strong>您的同一筆紀錄（不會重複計算）。</li>
-                                <li>最後請將紙本分紙簽署並交回給<strong>黃永樂副校長</strong>。</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 四社即時總分排行榜 (滿分 200) -->
-            <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-                <div class="flex justify-between items-center mb-4 pb-2 border-b border-slate-100">
-                    <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                        <i class="fa-solid fa-ranking-star text-amber-500"></i>
-                        四社總得分即時統計 (A + B + C)
-                    </h2>
-                    <span class="text-xs font-medium px-2.5 py-1 bg-slate-100 text-slate-600 rounded-full">總滿分：200 分</span>
-                </div>
-
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4" id="leaderboardCards">
-                    <!-- 由 JavaScript 動態渲染四社總分卡片 -->
-                </div>
-            </div>
+                  `;
+                }).join("")}
+              </div>
+            </article>
+          `).join("")}
         </div>
+      `;
+    }
 
-        <!-- 分頁切換標籤 (第一日 A、第一日 B、第二日 C、總覽對比) -->
-        <div class="bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200 flex overflow-x-auto gap-1.5" role="tablist">
-            <button onclick="switchTab('tab-a')" id="btn-tab-a" class="tab-btn flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 whitespace-nowrap bg-indigo-600 text-white shadow-sm">
-                <span class="bg-white/20 px-2 py-0.5 rounded text-xs">第一日</span>
-                <span>1. 看台表現 (A)</span>
-                <span class="text-xs opacity-80 font-normal">/ 60分</span>
-            </button>
-            <button onclick="switchTab('tab-b')" id="btn-tab-b" class="tab-btn flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 whitespace-nowrap text-slate-600 hover:bg-slate-100">
-                <span class="bg-slate-200 text-slate-700 px-2 py-0.5 rounded text-xs">第一日</span>
-                <span>2. 表演環節 (B)</span>
-                <span class="text-xs opacity-80 font-normal">/ 80分</span>
-            </button>
-            <button onclick="switchTab('tab-c')" id="btn-tab-c" class="tab-btn flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 whitespace-nowrap text-slate-600 hover:bg-slate-100">
-                <span class="bg-slate-200 text-slate-700 px-2 py-0.5 rounded text-xs">第二日</span>
-                <span>1. 看台表現 (C)</span>
-                <span class="text-xs opacity-80 font-normal">/ 60分</span>
-            </button>
-            <button onclick="switchTab('tab-summary')" id="btn-tab-summary" class="tab-btn flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 whitespace-nowrap text-slate-600 hover:bg-slate-100">
-                <i class="fa-solid fa-table-list"></i>
-                <span>總分結算表</span>
-            </button>
-        </div>
+    function handleResetClick() {
+      const btn = document.getElementById("reset-btn");
+      if (!resetConfirmArmed) {
+        resetConfirmArmed = true;
+        btn.textContent = "確認清空全部？";
+        btn.className = "px-2.5 py-1 rounded-lg border border-rose-600 bg-rose-600 text-white text-xs font-bold transition focus:outline-none focus:ring-2 focus:ring-rose-500";
+        showToast("請再按一次「確認清空全部？」以清除所有分數", "warn");
 
-        <!-- 評分表內容容器 -->
-        <div id="scoringContainer" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-            <!-- 內容將由 JavaScript 根據選中的分頁動態渲染 -->
-        </div>
+        resetConfirmTimer = setTimeout(() => {
+          disarmResetButton();
+        }, 4000);
+      } else {
+        clearTimeout(resetConfirmTimer);
+        disarmResetButton();
+        scores = createEmptyScores();
+        saveScores();
+        try {
+          localStorage.removeItem(LAST_SUBMIT_KEY);
+        } catch (e) {}
+        renderLastSubmittedChip(null);
+        renderSummaryCards();
+        renderBottomBar();
+        renderScoringArea();
+        showToast("已清空所有評分項目", "success");
+      }
+    }
 
-    </main>
+    function disarmResetButton() {
+      resetConfirmArmed = false;
+      const btn = document.getElementById("reset-btn");
+      if (btn) {
+        btn.textContent = "重設分數";
+        btn.className = "px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-slate-400";
+      }
+    }
 
-    <!-- 底部固定小計列 (方便手機和平板滾動時隨時查看當前分頁總分) -->
-    <div id="stickyBottomBar" class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] py-2.5 px-4 z-30">
-        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-            <div class="text-xs sm:text-sm font-bold text-slate-700 flex items-center gap-2">
-                <span id="stickySectionLabel" class="px-2.5 py-1 bg-indigo-100 text-indigo-800 rounded-lg">當前項目小計</span>
-            </div>
-            <div class="flex items-center gap-3 sm:gap-6 text-xs sm:text-sm" id="stickyScores">
-                <!-- 動態顯示四社當前分頁小計 -->
-            </div>
-        </div>
-    </div>
+    function copyReport() {
+      const judgeName = document.getElementById("judge-name").value.trim() || "未填寫評審";
+      const totals = computeTotals();
+      const lines = [
+        `【2026-2027 陸運會啦啦隊評分報告】`,
+        `評審名稱：${judgeName}`,
+        `時間：${new Date().toLocaleString("zh-HK")}`,
+        `------------------------------`
+      ];
 
-    <!-- 自訂提示訊息框 (Toast Notification) -->
-    <div id="toast" class="fixed top-20 right-4 z-50 transform transition-all duration-300 translate-x-full opacity-0">
-        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 text-sm font-medium border border-slate-700">
-            <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
-            <span id="toastMessage">操作成功</span>
-        </div>
-    </div>
+      HOUSES.forEach(h => {
+        const t = totals[h.id];
+        lines.push(`${h.name}：總分 ${t.grand}/200 (A:${t.A}, B:${t.B}, C:${t.C})`);
+      });
 
-    <!-- 自訂確認重設對話框 (Modal，取代原生 confirm) -->
-    <div id="resetModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
-            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-xl mb-4 mx-auto">
-                <i class="fa-solid fa-triangle-exclamation"></i>
-            </div>
-            <h3 class="text-lg font-bold text-center text-slate-900 mb-2">確定要清除所有分數嗎？</h3>
-            <p class="text-sm text-center text-slate-500 mb-6">此動作將會清空第一日及第二日所有四社的評分紀錄，且無法復原。</p>
-            <div class="flex gap-3">
-                <button onclick="closeResetModal()" class="flex-1 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition">
-                    取消
-                </button>
-                <button onclick="executeReset()" class="flex-1 py-2.5 px-4 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-xl text-sm shadow-sm transition">
-                    確定清除
-                </button>
-            </div>
-        </div>
-    </div>
+      const reportText = lines.join("\n");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(reportText).then(() => {
+          showToast("已複製成績報告，可直接貼上發送", "success");
+        }).catch(() => {
+          showToast("複製失敗，請手動截圖或提交至後台", "error");
+        });
+      } else {
+        showToast("瀏覽器不支援自動複製，請直接提交至後台", "warn");
+      }
+    }
 
-    <!-- Google Sheet 連結設定對話框 -->
-    <div id="settingsModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
-            <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
-                <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                    <i class="fa-solid fa-table text-emerald-600"></i>
-                    連結 Google Sheet 後台設定
-                </h3>
-                <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-600">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-            <div class="space-y-4 text-sm">
-                <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Google Apps Script 網頁應用程式網址 (Web App URL)</label>
-                    <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/xxxxx/exec" 
-                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    <p class="text-xs text-slate-500 mt-1.5">
-                        系統已預設連結至學校陸運會試算表，除非更換試算表否則無需修改。
-                    </p>
-                </div>
-            </div>
-            <div class="flex gap-3 mt-6">
-                <button onclick="closeSettingsModal()" class="flex-1 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition">
-                    取消
-                </button>
-                <button onclick="saveGasUrl()" class="flex-1 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm shadow-sm transition">
-                    儲存連結設定
-                </button>
-            </div>
-        </div>
-    </div>
+    async function submitToGoogleSheet() {
+      const judgeInput = document.getElementById("judge-name");
+      const judgeName = judgeInput.value.trim();
 
-    <script>
-        // ==========================================
-        // 1. 基礎資料與設定 (已為您內建專屬試算表連結)
-        // ==========================================
-        const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxDnzpE3o7FaRIfLdNpTyxO5335sJnJ1wvDgwtmVuqNM0TuDXWkdKJQhYv3wPJhT6os/exec";
+      if (!judgeName) {
+        judgeInput.focus();
+        judgeInput.classList.add("ring-2", "ring-rose-600", "border-rose-600");
+        setTimeout(() => judgeInput.classList.remove("ring-2", "ring-rose-600", "border-rose-600"), 2500);
+        showToast("請先填寫「評審名稱 / 簡稱」再提交", "error");
+        return;
+      }
 
-        const HOUSES = [
-            {
-                id: 'matthew',
-                name: '馬太社',
-                badgeClass: 'bg-emerald-600 text-white',
-                bgClass: 'bg-emerald-50',
-                borderClass: 'border-emerald-200',
-                textClass: 'text-emerald-700',
-                ringClass: 'focus:ring-emerald-500'
-            },
-            {
-                id: 'mark',
-                name: '馬可社',
-                badgeClass: 'bg-blue-600 text-white',
-                bgClass: 'bg-blue-50',
-                borderClass: 'border-blue-200',
-                textClass: 'text-blue-700',
-                ringClass: 'focus:ring-blue-500'
-            },
-            {
-                id: 'luke',
-                name: '路加社',
-                badgeClass: 'bg-red-600 text-white',
-                bgClass: 'bg-red-50',
-                borderClass: 'border-red-200',
-                textClass: 'text-red-700',
-                ringClass: 'focus:ring-red-500'
-            },
-            {
-                id: 'john',
-                name: '約翰社',
-                badgeClass: 'bg-amber-400 text-slate-900',
-                bgClass: 'bg-amber-50',
-                borderClass: 'border-amber-200',
-                textClass: 'text-amber-700',
-                ringClass: 'focus:ring-amber-500'
-            }
-        ];
+      const gasUrl = getActiveGasUrl();
+      if (!gasUrl || !gasUrl.startsWith("https://")) {
+        showToast("尚未設定試算表連結，分數已暫存於本機", "warn");
+        return;
+      }
 
-        const SECTIONS = {
-            A: {
-                id: 'A',
-                day: '第一日陸運會啦啦隊評分表',
-                title: '1. 看台表現 (A)',
-                maxTotal: 60,
-                items: [
-                    { id: 'a1', name: '1. 合作性', desc: '隊員間配合富默契，動作協調性高，分工明確。', max: 10 },
-                    { id: 'a2', name: '2. 團結度', desc: '團隊精神展現，整體凝聚力強，無突出個人主義。', max: 10 },
-                    { id: 'a3', name: '3. 創意度', desc: '口號、動作或表演設計新穎獨特，能吸引觀眾目光。', max: 10 },
-                    { id: 'a4', name: '4. 裝飾及擺設設計', desc: '道具、服裝或標語設計符合主題，視覺效果突出。', max: 10 },
-                    { id: 'a5', name: '5. 氣氛帶動', desc: '能有效激勵運動員及觀眾，現場互動性強（如歡呼、節奏感等）。', max: 20 }
-                ]
-            },
-            B: {
-                id: 'B',
-                day: '第一日陸運會啦啦隊評分表',
-                title: '2. 表演環節 (B)',
-                maxTotal: 80,
-                items: [
-                    { id: 'b1', name: '1. 合作性', desc: '隊員間配合富默契，動作協調性高，分工明確。', max: 10 },
-                    { id: 'b2', name: '2. 團結度', desc: '團隊精神展現，整體凝聚力強，無突出個人主義。', max: 10 },
-                    { id: 'b3', name: '3. 創意度', desc: '口號、動作或表演設計新穎獨特，能吸引觀眾目光。', max: 10 },
-                    { id: 'b4', name: '4. 裝飾及擺設設計', desc: '道具、服裝或標語設計符合主題，視覺效果突出。', max: 10 },
-                    { id: 'b5', name: '5. 氣氛帶動', desc: '能有效激勵運動員及觀眾，現場互動性強（如歡呼、節奏感等）。', max: 20 },
-                    { id: 'b6', name: '6. 舞蹈表演', desc: '整體動作難度、流暢度及整體編排效果（含音樂搭配）。', max: 20 }
-                ]
-            },
-            C: {
-                id: 'C',
-                day: '第二日陸運會啦啦隊評分表',
-                title: '1. 看台表現 (C)',
-                maxTotal: 60,
-                items: [
-                    { id: 'c1', name: '1. 合作性', desc: '隊員間配合富默契，動作協調性高，分工明確。', max: 10 },
-                    { id: 'c2', name: '2. 團結度', desc: '團隊精神展現，整體凝聚力強，無突出個人主義。', max: 10 },
-                    { id: 'c3', name: '3. 創意度', desc: '口號、動作或表演設計新穎獨特，能吸引觀眾目光。', max: 10 },
-                    { id: 'c4', name: '4. 裝飾及擺設設計', desc: '道具、服裝或標語設計符合主題，視覺效果突出。', max: 10 },
-                    { id: 'c5', name: '5. 氣氛帶動', desc: '能有效激勵運動員及觀眾，現場互動性強（如歡呼、節奏感等）。', max: 20 }
-                ]
-            }
-        };
+      const totals = computeTotals();
+      const totalEntered = HOUSES.reduce((acc, h) => acc + totals[h.id].grand, 0);
+      if (totalEntered === 0) {
+        showToast("目前所有分數均為 0，請先輸入分數再提交", "warn");
+        return;
+      }
 
-        // 應用程式狀態變數
-        let scores = {};
-        let currentTab = 'tab-a';
+      const btn = document.getElementById("submit-btn");
+      const btnText = document.getElementById("submit-btn-text");
+      btn.disabled = true;
+      btn.classList.add("opacity-75", "cursor-not-allowed");
+      btnText.textContent = "傳送中...";
 
-        // ==========================================
-        // 2. Google Sheet 連結設定與頁面初始化
-        // ==========================================
-        function getGasUrl() {
-            return localStorage.getItem('cheering_gas_url_2627') || DEFAULT_GAS_URL;
-        }
+      const now = new Date();
+      const payload = {
+        timestamp: now.toLocaleString("zh-HK"),
+        judgeName: judgeName,
+        totals: totals,
+        details: scores
+      };
 
-        function updateConnectionBadge() {
-            const statusEl = document.getElementById('connectionStatus');
-            const url = getGasUrl();
-            if (url && url.startsWith('http')) {
-                statusEl.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-                statusEl.innerHTML = '<i class="fa-solid fa-link mr-1"></i>已連結試算表';
-            } else {
-                statusEl.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
-                statusEl.innerHTML = '<i class="fa-solid fa-link-slash mr-1"></i>未連結試算表';
-            }
-        }
+      try {
+        const targetUrl = `${gasUrl}?payload=${encodeURIComponent(JSON.stringify(payload))}`;
+        await fetch(targetUrl, { method: "GET", mode: "no-cors" });
 
-        function openSettingsModal() {
-            document.getElementById('gasUrlInput').value = getGasUrl();
-            const modal = document.getElementById('settingsModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
+        const shortTime = now.toLocaleTimeString("zh-HK", { hour: "2-digit", minute: "2-digit" });
+        try {
+          localStorage.setItem(LAST_SUBMIT_KEY, shortTime);
+        } catch (e) {}
+        renderLastSubmittedChip(shortTime);
 
-        function closeSettingsModal() {
-            const modal = document.getElementById('settingsModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
+        showToast(`已成功提交「${judgeName}」的評分至試算表！`, "success");
+      } catch (err) {
+        showToast("網絡連線異常，請檢查訊號後重試（分數已安全暫存）", "error");
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("opacity-75", "cursor-not-allowed");
+        btnText.textContent = "提交分數至後台";
+      }
+    }
 
-        function saveGasUrl() {
-            const inputUrl = document.getElementById('gasUrlInput').value.trim();
-            if (inputUrl && !inputUrl.startsWith('https://script.google.com/')) {
-                showToast('網址格式不正確，應以 https://script.google.com/ 開頭', 'warning');
-                return;
-            }
-            localStorage.setItem('cheering_gas_url_2627', inputUrl);
-            updateConnectionBadge();
-            closeSettingsModal();
-            showToast('Google Sheet 連結設定已儲存！', 'success');
-        }
+    function openSettingsModal() {
+      document.getElementById("gas-url-input").value = getActiveGasUrl();
+      const modal = document.getElementById("settings-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
 
-        window.onload = function() {
-            loadState();
-            updateConnectionBadge();
-            renderLeaderboard();
-            renderTabContent();
-        };
+    function closeSettingsModal() {
+      const modal = document.getElementById("settings-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
 
-        // ==========================================
-        // 3. 提交資料至 Google Sheet 核心邏輯
-        // ==========================================
-        async function submitToGoogleSheet() {
-            const gasUrl = getGasUrl();
-            if (!gasUrl) {
-                showToast('請先設定 Google Sheet 連結網址！', 'warning');
-                openSettingsModal();
-                return;
-            }
+    function saveGasUrl() {
+      const val = document.getElementById("gas-url-input").value.trim();
+      if (val && !val.startsWith("https://")) {
+        showToast("網址必須以 https:// 開頭", "error");
+        return;
+      }
+      try {
+        localStorage.setItem(URL_OVERRIDE_KEY, val);
+      } catch (e) {}
+      updateConnectionStatus();
+      closeSettingsModal();
+      showToast("已更新試算表連結設定", "success");
+    }
 
-            const judgeName = document.getElementById('judgeName').value.trim();
-            if (!judgeName) {
-                showToast('請先填寫「評審名稱 / 簡稱」再提交！', 'warning');
-                document.getElementById('judgeName').focus();
-                return;
-            }
+    function resetGasUrlToDefault() {
+      try {
+        localStorage.removeItem(URL_OVERRIDE_KEY);
+      } catch (e) {}
+      document.getElementById("gas-url-input").value = DEFAULT_GAS_URL;
+      updateConnectionStatus();
+      showToast("已恢復預設試算表網址", "success");
+    }
 
-            const payload = {
-                timestamp: new Date().toLocaleString('zh-HK'),
-                judgeName: judgeName,
-                totals: {
-                    matthew: { A: getSectionTotal('A', 'matthew'), B: getSectionTotal('B', 'matthew'), C: getSectionTotal('C', 'matthew'), grand: getGrandTotal('matthew') },
-                    mark:    { A: getSectionTotal('A', 'mark'),    B: getSectionTotal('B', 'mark'),    C: getSectionTotal('C', 'mark'),    grand: getGrandTotal('mark') },
-                    luke:    { A: getSectionTotal('A', 'luke'),    B: getSectionTotal('B', 'luke'),    C: getSectionTotal('C', 'luke'),    grand: getGrandTotal('luke') },
-                    john:    { A: getSectionTotal('A', 'john'),    B: getSectionTotal('B', 'john'),    C: getSectionTotal('C', 'john'),    grand: getGrandTotal('john') }
-                },
-                details: scores
-            };
+    function fillDemoData() {
+      const judgeInput = document.getElementById("judge-name");
+      if (!judgeInput.value.trim()) {
+        judgeInput.value = "測試評審";
+        handleJudgeNameInput("測試評審");
+      }
+      ["A", "B", "C"].forEach(secKey => {
+        SECTIONS[secKey].items.forEach(item => {
+          HOUSES.forEach(h => {
+            const min = Math.floor(item.max * 0.7);
+            const rand = min + Math.floor(Math.random() * (item.max - min + 1));
+            scores[secKey][item.id][h.id] = rand;
+          });
+        });
+      });
+      saveScores();
+      renderSummaryCards();
+      renderBottomBar();
+      renderScoringArea();
+      showToast("已填入測試數據（僅管理員模式可用）", "success");
+    }
 
-            const btn = document.getElementById('submitSheetBtn');
-            const originalHtml = btn.innerHTML;
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>傳送中...</span>';
+    let toastTimeout = null;
+    function showToast(message, type = "success") {
+      const toast = document.getElementById("toast");
+      const inner = document.getElementById("toast-inner");
 
-            try {
-                const encodedData = encodeURIComponent(JSON.stringify(payload));
-                const targetUrl = `${gasUrl}?action=submit&payload=${encodedData}`;
+      if (type === "success") {
+        inner.className = "px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2 border bg-emerald-950 text-emerald-100 border-emerald-700";
+      } else if (type === "warn") {
+        inner.className = "px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2 border bg-amber-950 text-amber-100 border-amber-700";
+      } else {
+        inner.className = "px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2 border bg-rose-950 text-rose-100 border-rose-700";
+      }
 
-                await fetch(targetUrl, {
-                    method: 'GET',
-                    mode: 'no-cors'
-                });
+      inner.textContent = message;
+      toast.classList.remove("opacity-0");
+      toast.classList.add("opacity-100");
 
-                showToast(`已成功傳送「${judgeName}」的最新評分！（若已有紀錄將自動合併更新）`, 'success');
-            } catch (error) {
-                console.error('提交失敗:', error);
-                showToast('傳送失敗，請檢查網絡連線或試算表網址是否正確', 'warning');
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = originalHtml;
-            }
-        }
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove("opacity-100");
+        toast.classList.add("opacity-0");
+      }, 3200);
+    }
 
-        function loadState() {
-            try {
-                const savedScores = localStorage.getItem('cheering_scores_2627');
-                const savedJudge = localStorage.getItem('cheering_judge_2627');
-                if (savedScores) {
-                    scores = JSON.parse(savedScores);
-                }
-                if (savedJudge) {
-                    document.getElementById('judgeName').value = savedJudge;
-                }
-            } catch (e) {
-                console.error('讀取儲存資料失敗:', e);
-            }
-        }
-
-        function saveState() {
-            try {
-                localStorage.setItem('cheering_scores_2627', JSON.stringify(scores));
-                const judgeName = document.getElementById('judgeName').value;
-                localStorage.setItem('cheering_judge_2627', judgeName);
-            } catch (e) {
-                console.error('儲存資料失敗:', e);
-            }
-        }
-
-        // ==========================================
-        // 4. 分數計算與輸入驗證邏輯
-        // ==========================================
-        function handleScoreInput(itemId, houseId, maxScore, inputEl) {
-            let rawVal = inputEl.value.trim();
-            const key = `${itemId}_${houseId}`;
-
-            if (rawVal === '') {
-                delete scores[key];
-                inputEl.classList.remove('border-rose-500', 'bg-rose-50');
-            } else {
-                let numVal = parseFloat(rawVal);
-                
-                if (isNaN(numVal) || numVal < 0) {
-                    numVal = 0;
-                    inputEl.value = 0;
-                    showToast(`分數不能小於 0`, 'warning');
-                } else if (numVal > maxScore) {
-                    numVal = maxScore;
-                    inputEl.value = maxScore;
-                    showToast(`此項目滿分為 ${maxScore} 分，已自動調整為上限`, 'warning');
-                }
-                
-                scores[key] = numVal;
-            }
-
-            saveState();
-            updateTotalsUI();
-        }
-
-        function adjustScore(itemId, houseId, maxScore, delta) {
-            const inputEl = document.getElementById(`input_${itemId}_${houseId}`);
-            let currentVal = parseFloat(inputEl.value);
-            if (isNaN(currentVal)) currentVal = 0;
-            
-            let newVal = Math.min(maxScore, Math.max(0, currentVal + delta));
-            inputEl.value = newVal;
-            handleScoreInput(itemId, houseId, maxScore, inputEl);
-        }
-
-        function getSectionTotal(sectionKey, houseId) {
-            const section = SECTIONS[sectionKey];
-            let sum = 0;
-            section.items.forEach(item => {
-                const val = scores[`${item.id}_${houseId}`];
-                if (typeof val === 'number' && !isNaN(val)) {
-                    sum += val;
-                }
-            });
-            return Math.round(sum * 10) / 10;
-        }
-
-        function getGrandTotal(houseId) {
-            const total = getSectionTotal('A', houseId) + getSectionTotal('B', houseId) + getSectionTotal('C', houseId);
-            return Math.round(total * 10) / 10;
-        }
-
-        function updateTotalsUI() {
-            renderLeaderboard();
-
-            ['A', 'B', 'C'].forEach(secKey => {
-                HOUSES.forEach(house => {
-                    const el = document.getElementById(`subtotal_${secKey}_${house.id}`);
-                    if (el) {
-                        el.textContent = getSectionTotal(secKey, house.id);
-                    }
-                });
-            });
-
-            if (currentTab === 'tab-summary') {
-                renderTabContent();
-            }
-
-            updateStickyBar();
-        }
-
-        // ==========================================
-        // 5. 畫面渲染邏輯
-        // ==========================================
-        function renderLeaderboard() {
-            const container = document.getElementById('leaderboardCards');
-            
-            const totals = HOUSES.map(h => ({ id: h.id, score: getGrandTotal(h.id) }));
-            const sortedScores = [...new Set(totals.map(t => t.score))].filter(s => s > 0).sort((a, b) => b - a);
-
-            container.innerHTML = HOUSES.map(house => {
-                const scoreA = getSectionTotal('A', house.id);
-                const scoreB = getSectionTotal('B', house.id);
-                const scoreC = getSectionTotal('C', house.id);
-                const grandTotal = getGrandTotal(house.id);
-                const percentage = Math.min(100, (grandTotal / 200) * 100);
-                
-                const rankIndex = sortedScores.indexOf(grandTotal);
-                let rankBadge = '';
-                if (rankIndex === 0) rankBadge = '<span class="px-2 py-0.5 text-[11px] font-bold bg-amber-400 text-amber-950 rounded-full shadow-sm"><i class="fa-solid fa-crown mr-1"></i>第 1 名</span>';
-                else if (rankIndex === 1) rankBadge = '<span class="px-2 py-0.5 text-[11px] font-bold bg-slate-200 text-slate-700 rounded-full">第 2 名</span>';
-                else if (rankIndex === 2) rankBadge = '<span class="px-2 py-0.5 text-[11px] font-bold bg-orange-200 text-orange-900 rounded-full">第 3 名</span>';
-
-                return `
-                    <div class="rounded-xl border ${house.borderClass} ${house.bgClass} p-3.5 flex flex-col justify-between transition-all duration-200 hover:shadow-md">
-                        <div>
-                            <div class="flex justify-between items-center mb-2">
-                                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${house.badgeClass}">${house.name}</span>
-                                ${rankBadge}
-                            </div>
-                            <div class="flex items-baseline gap-1 my-1">
-                                <span class="text-2xl sm:text-3xl font-extrabold ${house.textClass}">${grandTotal}</span>
-                                <span class="text-xs font-medium text-slate-500">/ 200</span>
-                            </div>
-                        </div>
-                        
-                        <div class="mt-2 space-y-1.5">
-                            <div class="w-full bg-white/80 rounded-full h-1.5 overflow-hidden">
-                                <div class="h-full ${house.badgeClass.split(' ')[0]} transition-all duration-300" style="width: ${percentage}%"></div>
-                            </div>
-                            <div class="flex justify-between text-[11px] text-slate-600 font-medium pt-1 border-t border-black/5">
-                                <span>A: <strong>${scoreA}</strong></span>
-                                <span>B: <strong>${scoreB}</strong></span>
-                                <span>C: <strong>${scoreC}</strong></span>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function switchTab(tabId) {
-            currentTab = tabId;
-            
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.className = 'tab-btn flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 whitespace-nowrap text-slate-600 hover:bg-slate-100';
-                const badge = btn.querySelector('span:first-child');
-                if (badge && badge.tagName === 'SPAN' && !badge.classList.contains('fa-solid')) {
-                    badge.className = 'bg-slate-200 text-slate-700 px-2 py-0.5 rounded text-xs';
-                }
-            });
-
-            const activeBtn = document.getElementById(`btn-${tabId}`);
-            activeBtn.className = 'tab-btn flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 whitespace-nowrap bg-indigo-600 text-white shadow-sm';
-            const activeBadge = activeBtn.querySelector('span:first-child');
-            if (activeBadge && activeBadge.tagName === 'SPAN' && !activeBadge.classList.contains('fa-solid')) {
-                activeBadge.className = 'bg-white/20 text-white px-2 py-0.5 rounded text-xs';
-            }
-
-            renderTabContent();
-        }
-
-        function renderTabContent() {
-            const container = document.getElementById('scoringContainer');
-            
-            if (currentTab === 'tab-summary') {
-                renderSummaryTable(container);
-                updateStickyBar();
-                return;
-            }
-
-            const sectionKey = currentTab.replace('tab-', '').toUpperCase();
-            const section = SECTIONS[sectionKey];
-
-            let html = `
-                <div class="bg-slate-50 px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div>
-                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">${section.day}</span>
-                        <h3 class="text-lg font-bold text-slate-900">${section.title}</h3>
-                    </div>
-                    <div class="text-xs text-slate-500 bg-white px-3 py-1.5 rounded-lg border border-slate-200 self-start sm:self-auto">
-                        本部分總滿分：<strong class="text-slate-800 text-sm">${section.maxTotal}</strong> 分 (支援 0.5 小數)
-                    </div>
-                </div>
-
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse min-w-[760px]">
-                        <thead>
-                            <tr class="bg-slate-100/80 border-b border-slate-200 text-xs font-bold text-slate-700">
-                                <th class="py-3.5 px-4 w-1/3">評分項目及標準</th>
-                                <th class="py-3.5 px-2 text-center w-16">滿分</th>
-                                ${HOUSES.map(h => `
-                                    <th class="py-3.5 px-3 text-center w-36">
-                                        <span class="inline-block w-full py-1.5 rounded-lg ${h.badgeClass} shadow-sm text-sm">
-                                            ${h.name}
-                                        </span>
-                                    </th>
-                                `).join('')}
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-200 text-sm">
-            `;
-
-            section.items.forEach(item => {
-                html += `
-                    <tr class="hover:bg-slate-50/80 transition-colors">
-                        <td class="py-4 px-4 align-top">
-                            <div class="font-bold text-slate-900 mb-1">${item.name}</div>
-                            <p class="text-xs text-slate-500 leading-relaxed">${item.desc}</p>
-                        </td>
-                        <td class="py-4 px-2 text-center align-middle">
-                            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full font-bold text-xs ${item.max === 20 ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-slate-100 text-slate-700'}">
-                                ${item.max}
-                            </span>
-                        </td>
-                        ${HOUSES.map(h => {
-                            const val = scores[`${item.id}_${h.id}`] !== undefined ? scores[`${item.id}_${h.id}`] : '';
-                            return `
-                                <td class="py-3 px-2.5 align-middle ${h.bgClass}/40">
-                                    <div class="flex items-center justify-center gap-1">
-                                        <button type="button" onclick="adjustScore('${item.id}', '${h.id}', ${item.max}, -1)" 
-                                                class="w-7 h-9 rounded-lg bg-white border border-slate-200 text-slate-500 hover:bg-slate-100 hover:text-slate-800 active:scale-95 transition flex items-center justify-center text-xs" title="減 1 分">
-                                            <i class="fa-solid fa-minus"></i>
-                                        </button>
-                                        <input type="number" 
-                                               id="input_${item.id}_${h.id}"
-                                               inputmode="decimal"
-                                               step="0.5"
-                                               min="0" 
-                                               max="${item.max}"
-                                               value="${val}"
-                                               placeholder="0-${item.max}"
-                                               oninput="handleScoreInput('${item.id}', '${h.id}', ${item.max}, this)"
-                                               class="w-16 h-10 text-center font-bold text-base bg-white border border-slate-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 ${h.ringClass} focus:border-transparent transition">
-                                        <button type="button" onclick="adjustScore('${item.id}', '${h.id}', ${item.max}, 1)" 
-                                                class="w-7 h-9 rounded-lg bg-white border border-slate-200 text-slate-500 hover:bg-slate-100 hover:text-slate-800 active:scale-95 transition flex items-center justify-center text-xs" title="加 1 分">
-                                            <i class="fa-solid fa-plus"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            `;
-                        }).join('')}
-                    </tr>
-                `;
-            });
-
-            html += `
-                        </tbody>
-                        <tfoot>
-                            <tr class="bg-slate-800 text-white font-bold">
-                                <td class="py-4 px-4 text-base">總分 (${section.id})</td>
-                                <td class="py-4 px-2 text-center text-slate-300">${section.maxTotal}</td>
-                                ${HOUSES.map(h => `
-                                    <td class="py-4 px-3 text-center">
-                                        <div class="text-xl font-extrabold text-amber-400">
-                                            <span id="subtotal_${section.id}_${h.id}">${getSectionTotal(section.id, h.id)}</span>
-                                            <span class="text-xs font-normal text-slate-400">/ ${section.maxTotal}</span>
-                                        </div>
-                                    </td>
-                                `).join('')}
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
-            `;
-
-            container.innerHTML = html;
-            updateStickyBar();
-        }
-
-        function renderSummaryTable(container) {
-            const judgeName = document.getElementById('judgeName').value || '（未填寫）';
-            
-            let html = `
-                <div class="bg-slate-50 px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                    <div>
-                        <h3 class="text-lg font-bold text-slate-900">陸運會啦啦隊總得分結算表</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">評審名稱 / 簡稱：<strong class="text-slate-800">${escapeHtml(judgeName)}</strong></p>
-                    </div>
-                    <button onclick="exportSummary()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-2">
-                        <i class="fa-solid fa-clipboard-check"></i>
-                        一鍵複製完整成績單
-                    </button>
-                </div>
-
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse min-w-[640px]">
-                        <thead>
-                            <tr class="bg-slate-100 border-b border-slate-200 text-xs font-bold text-slate-700">
-                                <th class="py-3.5 px-5">評分階段 / 類別</th>
-                                <th class="py-3.5 px-3 text-center">滿分</th>
-                                ${HOUSES.map(h => `
-                                    <th class="py-3.5 px-4 text-center">
-                                        <span class="inline-block px-3 py-1 rounded-lg ${h.badgeClass} text-sm">${h.name}</span>
-                                    </th>
-                                `).join('')}
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-200 text-sm">
-                            <tr class="hover:bg-slate-50">
-                                <td class="py-4 px-5 font-semibold text-slate-800">第一日：1. 看台表現 (A)</td>
-                                <td class="py-4 px-3 text-center text-slate-500 font-medium">60</td>
-                                ${HOUSES.map(h => `<td class="py-4 px-4 text-center font-bold text-slate-700 text-base">${getSectionTotal('A', h.id)}</td>`).join('')}
-                            </tr>
-                            <tr class="hover:bg-slate-50">
-                                <td class="py-4 px-5 font-semibold text-slate-800">第一日：2. 表演環節 (B)</td>
-                                <td class="py-4 px-3 text-center text-slate-500 font-medium">80</td>
-                                ${HOUSES.map(h => `<td class="py-4 px-4 text-center font-bold text-slate-700 text-base">${getSectionTotal('B', h.id)}</td>`).join('')}
-                            </tr>
-                            <tr class="hover:bg-slate-50">
-                                <td class="py-4 px-5 font-semibold text-slate-800">第二日：1. 看台表現 (C)</td>
-                                <td class="py-4 px-3 text-center text-slate-500 font-medium">60</td>
-                                ${HOUSES.map(h => `<td class="py-4 px-4 text-center font-bold text-slate-700 text-base">${getSectionTotal('C', h.id)}</td>`).join('')}
-                            </tr>
-                        </tbody>
-                        <tfoot>
-                            <tr class="bg-slate-900 text-white">
-                                <td class="py-5 px-5 font-bold text-base">啦啦隊總得分：(A) + (B) + (C)</td>
-                                <td class="py-5 px-3 text-center font-bold text-slate-300">200</td>
-                                ${HOUSES.map(h => `
-                                    <td class="py-5 px-4 text-center">
-                                        <span class="text-2xl font-extrabold text-amber-400">${getGrandTotal(h.id)}</span>
-                                        <span class="text-xs text-slate-400 block">/ 200</span>
-                                    </td>
-                                `).join('')}
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
-                <div class="p-4 bg-slate-50 border-t border-slate-200 text-xs text-slate-500 text-center">
-                    提示：請在網上系統輸入分數後，把紙本分紙簽署並交回給黃永樂副校長。謝謝您的支持！
-                </div>
-            `;
-            container.innerHTML = html;
-        }
-
-        function updateStickyBar() {
-            const labelEl = document.getElementById('stickySectionLabel');
-            const scoresEl = document.getElementById('stickyScores');
-
-            if (currentTab === 'tab-summary') {
-                labelEl.textContent = '四社總分 (滿分 200)';
-                scoresEl.innerHTML = HOUSES.map(h => `
-                    <div class="flex items-center gap-1.5">
-                        <span class="w-2.5 h-2.5 rounded-full ${h.badgeClass.split(' ')[0]}"></span>
-                        <span class="text-slate-600 hidden sm:inline">${h.name}:</span>
-                        <strong class="text-slate-900 text-sm sm:text-base">${getGrandTotal(h.id)}</strong>
-                    </div>
-                `).join('');
-            } else {
-                const secKey = currentTab.replace('tab-', '').toUpperCase();
-                const section = SECTIONS[secKey];
-                labelEl.textContent = `${section.title} 小計 (滿分 ${section.maxTotal})`;
-                scoresEl.innerHTML = HOUSES.map(h => `
-                    <div class="flex items-center gap-1.5">
-                        <span class="w-2.5 h-2.5 rounded-full ${h.badgeClass.split(' ')[0]}"></span>
-                        <span class="text-slate-600 hidden sm:inline">${h.name}:</span>
-                        <strong class="text-slate-900 text-sm sm:text-base">${getSectionTotal(secKey, h.id)}</strong>
-                    </div>
-                `).join('');
-            }
-        }
-
-        // ==========================================
-        // 6. 輔助工具功能 (匯出、重設、測試數據、提示)
-        // ==========================================
-        function exportSummary() {
-            const judgeName = document.getElementById('judgeName').value.trim() || '未填寫';
-            let text = `【陸運會啦啦隊評分結果】\n`;
-            text += `評審名稱：${judgeName}\n`;
-            text += `==============================\n`;
-            
-            HOUSES.forEach(h => {
-                const a = getSectionTotal('A', h.id);
-                const b = getSectionTotal('B', h.id);
-                const c = getSectionTotal('C', h.id);
-                const total = getGrandTotal(h.id);
-                text += `■ ${h.name}：總分 ${total} / 200\n`;
-                text += `   (第一日看台 A: ${a}/60 | 第一日表演 B: ${b}/80 | 第二日看台 C: ${c}/60)\n`;
-            });
-            text += `==============================\n`;
-            text += `記錄時間：${new Date().toLocaleString('zh-HK')}`;
-
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                showToast('成績報告已複製到剪貼簿，可直接貼上發送！', 'success');
-            } catch (err) {
-                showToast('複製失敗，請手動選取複製', 'warning');
-            }
-            document.body.removeChild(textarea);
-        }
-
-        function fillSampleData() {
-            Object.keys(SECTIONS).forEach(secKey => {
-                SECTIONS[secKey].items.forEach(item => {
-                    HOUSES.forEach(h => {
-                        const min = Math.floor(item.max * 0.7);
-                        const randomScore = Math.floor(Math.random() * (item.max - min + 1)) + min;
-                        scores[`${item.id}_${h.id}`] = randomScore;
-                    });
-                });
-            });
-            if (!document.getElementById('judgeName').value) {
-                document.getElementById('judgeName').value = '陳老師 (測試)';
-            }
-            saveState();
-            renderLeaderboard();
-            renderTabContent();
-            showToast('已自動填入測試分數', 'success');
-        }
-
-        function confirmReset() {
-            const modal = document.getElementById('resetModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeResetModal() {
-            const modal = document.getElementById('resetModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function executeReset() {
-            scores = {};
-            document.getElementById('judgeName').value = '';
-            localStorage.removeItem('cheering_scores_2627');
-            localStorage.removeItem('cheering_judge_2627');
-            closeResetModal();
-            renderLeaderboard();
-            renderTabContent();
-            showToast('所有評分資料已清空', 'success');
-        }
-
-        let toastTimeout;
-        function showToast(message, type = 'success') {
-            const toast = document.getElementById('toast');
-            const msgEl = document.getElementById('toastMessage');
-            const iconEl = document.getElementById('toastIcon');
-
-            msgEl.textContent = message;
-            if (type === 'warning') {
-                iconEl.className = 'fa-solid fa-circle-exclamation text-amber-400 text-lg';
-            } else {
-                iconEl.className = 'fa-solid fa-circle-check text-emerald-400 text-lg';
-            }
-
-            toast.classList.remove('translate-x-full', 'opacity-0');
-            
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.add('translate-x-full', 'opacity-0');
-            }, 3000);
-        }
-
-        function escapeHtml(unsafe) {
-            return unsafe
-                 .replace(/&/g, "&amp;")
-                 .replace(/</g, "&lt;")
-                 .replace(/>/g, "&gt;")
-                 .replace(/"/g, "&quot;")
-                 .replace(/'/g, "&#039;");
-        }
-    </script>
+    document.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      checkAdminMode();
+      updateConnectionStatus();
+      renderSummaryCards();
+      switchTab("A");
+    });
+  </script>
 </body>
 </html>
